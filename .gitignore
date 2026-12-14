@@ -37,3 +37,12 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# File di configurazione con segreti locali
+.env
+.env.local
+
+# Cartelle di build e IDE
+target/
+.idea/
+*.iml

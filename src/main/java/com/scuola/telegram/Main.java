@@ -1,17 +1,29 @@
-package org.example;
+package com.scuola.telegram;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import com.scuola.telegram.bot.MyAmazingBot;
+import com.scuola.telegram.config.ConfigurationManager;
+import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
+
 public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+    public static void main(String[] args) {
+        // Recuperiamo il token dal file .env tramite il Singleton ConfigurationManager
+        ConfigurationManager config = ConfigurationManager.getInstance();
+        String botToken = config.getBotToken();
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+        // Blocco try-with-resources ufficiale (TelegramBots v10.3.0)
+        // Garantisce la chiusura pulita dei thread e delle connessioni allo stop
+        try (TelegramBotsLongPollingApplication botsApplication = new TelegramBotsLongPollingApplication()) {
+
+            // Registriamo il nostro bot nel motore Long Polling
+            botsApplication.registerBot(botToken, new MyAmazingBot(botToken));
+
+            System.out.println("✅ Bot @" + config.getBotUsername() + " avviato con successo (v10.3.0)!");
+
+            // Mantiene il thread principale attivo in ascolto
+            Thread.currentThread().join();
+        } catch (Exception e) {
+            System.err.println("❌ Errore durante l'esecuzione del bot:");
+            e.printStackTrace();
         }
     }
 }
